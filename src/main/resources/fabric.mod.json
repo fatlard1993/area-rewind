@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "area-rewind-justfatlard",
+  "version": "${version}",
+  "name": "Area Rewind",
+  "description": "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup",
+  "authors": [
+    "justfatlard"
+  ],
+  "contact": {
+    "sources": "https://github.com/fatlard1993/area-rewind",
+    "issues": "https://github.com/fatlard1993/area-rewind/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/area-rewind-justfatlard/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "justfatlard.area_rewind.AreaRewind"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "fabric-api": "${fabricApiVersion}",
+    "minecraft": "${minecraftDependency}",
+    "java": ">=25"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.donate": "https://github.com/sponsors/fatlard1993"
+      }
+    }
+  }
+}
