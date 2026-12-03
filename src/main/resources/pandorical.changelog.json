@@ -1,0 +1,13 @@
+{
+  "overview": [
+    "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup."
+  ],
+  "versions": {
+    "0.1.0": [
+      "Mark areas with /area mark, by two corners or a radius of chunks, and see them outlined in particles with /area show.",
+      "Queue a reset, which lets an area generate again, or a restore from a world folder or a restic snapshot; both are applied as the server next starts.",
+      "Villagers keep or give up their beds, workstations and bells to match what the area now holds.",
+      "Ops can restart the server to apply queued work at once; anyone else who queues work asks the ops online to."
+    ]
+  }
+}
