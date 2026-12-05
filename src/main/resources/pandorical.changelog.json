@@ -3,6 +3,10 @@
     "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup."
   ],
   "versions": {
+    "0.1.2": [
+      "A mod menu icon: a grass block inside an arrow turning back round it anticlockwise.",
+      "A shorter description: marked areas regenerate, or go back to a backup, at the next restart."
+    ],
     "0.1.1": [
       "A server gametest: the mod loads on a server and its /area command is there, run by ./gradlew verify."
     ],
