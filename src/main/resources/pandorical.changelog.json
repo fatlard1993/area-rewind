@@ -3,6 +3,10 @@
     "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup."
   ],
   "versions": {
+    "0.1.3": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+      "An area's outline goes to the player as one bundle each half second rather than a packet for every dot."
+    ],
     "0.1.2": [
       "A mod menu icon: a grass block inside an arrow turning back round it anticlockwise.",
       "A shorter description: marked areas regenerate, or go back to a backup, at the next restart."
