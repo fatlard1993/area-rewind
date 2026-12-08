@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 
+import net.minecraft.commands.ParseContext;
 /**
  * This mod loads on a server, its entrypoint runs, and its command is there to type.
  *
@@ -16,7 +17,7 @@ public class SmokeTest {
 	public void loadsAndRegistersItsCommand(GameTestHelper helper) {
 		helper.assertTrue(FabricLoader.getInstance().isModLoaded("area-rewind-justfatlard"),
 			Component.literal("area-rewind-justfatlard is not loaded: the test is testing nothing"));
-		helper.assertTrue(helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("area") != null,
+		helper.assertTrue(!helper.getLevel().getServer().getCommands().parseBox().parse("area", ParseContext.of(helper.getLevel().getServer().createCommandSourceStack())).isEmpty(),
 			Component.literal("the /area command was not registered"));
 		helper.succeed();
 	}

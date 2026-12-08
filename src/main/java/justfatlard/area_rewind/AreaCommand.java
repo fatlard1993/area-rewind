@@ -1,14 +1,15 @@
 package justfatlard.area_rewind;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -30,6 +31,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /** {@code /area}: marking and showing areas for anyone, queuing jobs for those the settings allow. */
 final class AreaCommand {
 	private static final int MAX_NAME = 32;
@@ -50,53 +52,46 @@ final class AreaCommand {
 
 	private AreaCommand() {}
 
-	private static final SuggestionProvider<CommandSourceStack> AREAS = (context, builder) ->
-		SharedSuggestionProvider.suggest(AreaRewind.store.areas().stream().map(area -> area.name), builder);
-	private static final SuggestionProvider<CommandSourceStack> PENDING = (context, builder) ->
-		SharedSuggestionProvider.suggest(AreaRewind.store.pending().stream().map(job -> Integer.toString(job.id)), builder);
+	private static final SuggestionProvider<CommandSourceStack> AREAS = SuggestionProviders.serverOnly((server, context, builder) ->
+		SuggestionContext.suggest(AreaRewind.store.areas().stream().map(area -> area.name), builder));
+	private static final SuggestionProvider<CommandSourceStack> PENDING = SuggestionProviders.serverOnly((server, context, builder) ->
+		SuggestionContext.suggest(AreaRewind.store.pending().stream().map(job -> Integer.toString(job.id)), builder));
 
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("area")
 			.then(Commands.literal("mark")
-				.then(Commands.argument("name", StringArgumentType.word())
+				.then(Commands.argument("name", StringArgument.word())
 					.then(Commands.argument("from", BlockPosArgument.blockPos())
 						.then(Commands.argument("to", BlockPosArgument.blockPos())
 							.executes(context -> markCorners(context))))
 					.then(Commands.literal("radius")
-						.then(Commands.argument("chunks", IntegerArgumentType.integer(0, MAX_RADIUS))
+						.then(Commands.argument("chunks", IntegerArgument.integer(0, MAX_RADIUS))
 							.executes(context -> markRadius(context))))))
 			.then(Commands.literal("show")
-				.then(Commands.argument("name", StringArgumentType.word()).suggests(AREAS)
-					.executes(context -> show(context.getSource(), StringArgumentType.getString(context, "name")))))
+				.then(Commands.argument("name", StringArgument.word()).suggests(AREAS)
+					.executes(context -> show(context.getSource(), StringArgument.getString(context, "name")))))
 			.then(Commands.literal("list").executes(context -> list(context.getSource())))
 			.then(Commands.literal("remove")
-				.then(Commands.argument("name", StringArgumentType.word()).suggests(AREAS)
-					.executes(context -> remove(context.getSource(), StringArgumentType.getString(context, "name")))))
+				.then(Commands.argument("name", StringArgument.word()).suggests(AREAS)
+					.executes(context -> remove(context.getSource(), StringArgument.getString(context, "name")))))
 			.then(Commands.literal("reset")
-				.requires(AreaCommand::mayQueue)
-				.then(Commands.argument("name", StringArgumentType.word()).suggests(AREAS)
-					.executes(context -> reset(context.getSource(), StringArgumentType.getString(context, "name")))))
+				.then(Commands.argument("name", StringArgument.word()).suggests(AREAS)
+					.executes(context -> queued(context.getSource(), () -> reset(context.getSource(), StringArgument.getString(context, "name"))))))
 			.then(Commands.literal("restore")
-				.requires(AreaCommand::mayQueue)
-				.then(Commands.argument("name", StringArgumentType.word()).suggests(AREAS)
-					.then(Commands.argument("when", StringArgumentType.greedyString())
-						.suggests((context, builder) -> SharedSuggestionProvider.suggest(List.of("3h ago", "1d ago", "04:30", "now"), builder))
-						.executes(context -> restore(context.getSource(), StringArgumentType.getString(context, "name"), StringArgumentType.getString(context, "when"))))))
+				.then(Commands.argument("name", StringArgument.word()).suggests(AREAS)
+					.then(Commands.argument("when", StringArgument.greedyString())
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(List.of("3h ago", "1d ago", "04:30", "now"), builder)))
+						.executes(context -> queued(context.getSource(), () -> restore(context.getSource(), StringArgument.getString(context, "name"), StringArgument.getString(context, "when")))))))
 			.then(Commands.literal("snapshots")
-				.requires(AreaCommand::mayQueue)
-				.executes(context -> snapshots(context.getSource())))
+				.executes(context -> queued(context.getSource(), () -> snapshots(context.getSource()))))
 			.then(Commands.literal("pending").executes(context -> pending(context.getSource())))
 			.then(Commands.literal("cancel")
-				.then(Commands.argument("id", IntegerArgumentType.integer(1)).suggests(PENDING)
-					.executes(context -> cancel(context.getSource(), IntegerArgumentType.getInteger(context, "id")))))
+				.then(Commands.argument("id", IntegerArgument.integer(1)).suggests(PENDING)
+					.executes(context -> cancel(context.getSource(), IntegerArgument.getInteger(context, "id")))))
 			.then(Commands.literal("restart")
-				.requires(AreaCommand::mayRestart)
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
 				.executes(context -> restart(context.getSource()))
 				.then(Commands.literal("cancel").executes(context -> cancelRestart(context.getSource())))));
-	}
-
-	static boolean mayQueue(CommandSourceStack source) {
-		return has(source, AreaRewind.settings.queuePermissionLevel);
 	}
 
 	/** Restarting puts everyone off the server, so it takes what /stop takes. */
@@ -104,29 +99,43 @@ final class AreaCommand {
 		return has(source, 4);
 	}
 
+	static boolean mayQueue(CommandSourceStack source) {
+		return has(source, AreaRewind.settings.queuePermissionLevel);
+	}
+
+	/**
+	 * The level that queues jobs is a setting, so it is asked when the command runs: a command tree
+	 * only holds fixed permission levels.
+	 */
+	private static int queued(CommandSourceStack source, java.util.function.IntSupplier job) {
+		if (mayQueue(source)) return job.getAsInt();
+		source.sendFailure(Component.literal("Queuing area jobs needs a higher permission level on this server"));
+		return 0;
+	}
+
 	private static boolean has(CommandSourceStack source, int level) {
 		return switch (level) {
 			case 0 -> true;
-			case 1 -> Commands.LEVEL_MODERATORS.check(source.permissions());
-			case 2 -> Commands.LEVEL_GAMEMASTERS.check(source.permissions());
-			case 3 -> Commands.LEVEL_ADMINS.check(source.permissions());
-			case 4 -> Commands.LEVEL_OWNERS.check(source.permissions());
+			case 1 -> CommandPermissionLevels.LEVEL_MODERATORS.check(source.permissions());
+			case 2 -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions());
+			case 3 -> CommandPermissionLevels.LEVEL_ADMINS.check(source.permissions());
+			case 4 -> CommandPermissionLevels.LEVEL_OWNERS.check(source.permissions());
 			default -> level < 0;
 		};
 	}
 
 	private static int markCorners(CommandContext<CommandSourceStack> context) {
 		BlockPos from = BlockPosArgument.getBlockPos(context, "from"), to = BlockPosArgument.getBlockPos(context, "to");
-		return mark(context.getSource(), StringArgumentType.getString(context, "name"),
+		return mark(context.getSource(), StringArgument.getString(context, "name"),
 			from.getX() >> 4, from.getZ() >> 4, to.getX() >> 4, to.getZ() >> 4);
 	}
 
 	private static int markRadius(CommandContext<CommandSourceStack> context) {
 		CommandSourceStack source = context.getSource();
 		BlockPos at = BlockPos.containing(source.getPosition());
-		int radius = IntegerArgumentType.getInteger(context, "chunks");
+		int radius = IntegerArgument.getInteger(context, "chunks");
 		int chunkX = at.getX() >> 4, chunkZ = at.getZ() >> 4;
-		return mark(source, StringArgumentType.getString(context, "name"), chunkX - radius, chunkZ - radius, chunkX + radius, chunkZ + radius);
+		return mark(source, StringArgument.getString(context, "name"), chunkX - radius, chunkZ - radius, chunkX + radius, chunkZ + radius);
 	}
 
 	private static int mark(CommandSourceStack source, String name, int x1, int z1, int x2, int z2) {
