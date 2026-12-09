@@ -3,6 +3,9 @@
     "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup."
   ],
   "versions": {
+    "0.1.4": [
+      "Runs on minecraft 26.4; /area reset, restore and snapshots now show for everyone and refuse those below the queue level, since 26.4 commands can only hide behind fixed permission levels."
+    ],
     "0.1.3": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "An area's outline goes to the player as one bundle each half second rather than a packet for every dot."
