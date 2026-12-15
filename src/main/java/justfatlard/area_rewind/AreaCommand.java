@@ -109,7 +109,7 @@ final class AreaCommand {
 	 */
 	private static int queued(CommandSourceStack source, java.util.function.IntSupplier job) {
 		if (mayQueue(source)) return job.getAsInt();
-		source.sendFailure(Component.literal("Queuing area jobs needs a higher permission level on this server"));
+		source.sendFailure(Component.literal("Only an operator can queue a reset or a restore on this server"));
 		return 0;
 	}
 
