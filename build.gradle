@@ -76,14 +76,13 @@ jar {
 	}
 }
 
-// Server gametests, not the client ones gametest.gradle gives the rest of the suite: a server-only mod
-// never loads in a client, and a server test runs headless.
+// Server gametests for a dedicated server, and a client one for the same mod in a world of one's own.
 fabricApi {
 	configureTests {
 		createSourceSet = true
 		modId = "area-rewind-gametest"
 		enableGameTests = true
-		enableClientGameTests = false
+		enableClientGameTests = true
 		eula = true
 	}
 }

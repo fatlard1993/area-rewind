@@ -9,10 +9,14 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"justfatlard.area_rewind.gametest.SmokeTest"
+		],
+		"fabric-client-gametest": [
+			"justfatlard.area_rewind.gametest.SingleplayerRewind"
 		]
 	},
 	"depends": {
 		"area-rewind-justfatlard": "*",
-		"fabric-gametest-api-v1": "*"
+		"fabric-gametest-api-v1": "*",
+		"fabric-client-gametest-api-v1": "*"
 	}
 }

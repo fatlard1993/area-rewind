@@ -296,7 +296,7 @@ final class AreaCommand {
 		if (waiting.isEmpty()) {
 			source.sendSuccess(() -> Component.literal("Nothing is queued"), false);
 		} else {
-			source.sendSuccess(() -> Component.literal(waiting.size() + " queued, applied at the next restart" + nightly() + ":"), false);
+			source.sendSuccess(() -> Component.literal(waiting.size() + " queued, applied " + nextStart(source.getServer()) + ":"), false);
 			for (Store.Job job : waiting) {
 				source.sendSuccess(() -> Component.literal("  " + job.describe() + " ").append(button("[cancel]", "/area cancel " + job.id, "Take it off the queue")), false);
 			}
@@ -347,6 +347,10 @@ final class AreaCommand {
 			return 0;
 		}
 		MinecraftServer server = source.getServer();
+		if (!server.isDedicatedServer()) {
+			source.sendFailure(Component.literal("Save and quit, then open this world again: the " + (queued == 1 ? "change is" : "changes are") + " applied as it opens"));
+			return 0;
+		}
 		restarting = TIMER.schedule(() -> {
 			AreaRewind.LOGGER.info("Stopping the server so it restarts and applies the queued area jobs");
 			// The server's supervisor brings it back; a server run by hand just stops
@@ -382,8 +386,12 @@ final class AreaCommand {
 	/** Says a job is queued, and how it gets applied: by the one who queued it, or by asking an op. */
 	private static void announce(CommandSourceStack source, Store.Job job) {
 		boolean already = AreaRewind.store.pending().stream().anyMatch(other -> other.id != job.id && other.area.name.equalsIgnoreCase(job.area.name));
-		MutableComponent said = Component.literal("Queued " + job.describe() + ". It is applied at the next restart" + nightly() + ". "
+		MutableComponent said = Component.literal("Queued " + job.describe() + ". It is applied " + nextStart(source.getServer()) + ". "
 			+ (already ? "Another job for this area is queued too; they apply in order. " : ""));
+		if (!source.getServer().isDedicatedServer()) {
+			source.sendSuccess(() -> said.append(button("[cancel]", "/area cancel " + job.id, "Take it off the queue")), true);
+			return;
+		}
 		if (mayRestart(source)) {
 			source.sendSuccess(() -> said.append(button("[restart now]", "/area restart", "Restart the server in " + RESTART_SECONDS + " seconds to apply it"))
 				.append(" ").append(button("[cancel]", "/area cancel " + job.id, "Take it off the queue")), true);
@@ -399,12 +407,14 @@ final class AreaCommand {
 		}
 		int told = asked;
 		source.sendSuccess(() -> Component.literal(told > 0 ? "Asked " + told + (told == 1 ? " op" : " ops") + " online to restart the server."
-			: "No op who can restart the server is online, so it waits for the next restart" + nightly() + "."), false);
+			: "No op who can restart the server is online, so it waits " + nextStart(source.getServer()) + "."), false);
 	}
 
-	private static String nightly() {
+	/** When queued work is applied, as words that follow "applied" or "waits". */
+	private static String nextStart(MinecraftServer server) {
+		if (!server.isDedicatedServer()) return "the next time this world is opened";
 		String at = AreaRewind.settings.nightlyRestart;
-		return at == null || at.isBlank() ? "" : " (the server restarts each day at " + at + ")";
+		return "at the next restart" + (at == null || at.isBlank() ? "" : " (the server restarts each day at " + at + ")");
 	}
 
 	private static Optional<Area> find(CommandSourceStack source, String name) {

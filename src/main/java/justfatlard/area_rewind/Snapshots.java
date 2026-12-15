@@ -74,11 +74,19 @@ public final class Snapshots {
 	/** Every copy on offer, oldest first; slow when restic is asked, so not on the server thread. */
 	public List<Snapshot> list() throws IOException {
 		List<Snapshot> all = new ArrayList<>();
+		String own = AreaRewind.readWorldId(liveWorld);
 		for (String folder : settings.worldFolders) {
 			Path path = expand(folder);
 			Path levelDat = path.resolve("level.dat");
 			if (!Files.isRegularFile(levelDat)) {
 				AreaRewind.LOGGER.warn("World folder {} in the settings has no level.dat; it is not offered for restores", path);
+				continue;
+			}
+			// One settings file serves every world in a game, so its copies may be of another world.
+			// A copy without an id was saved before this mod was, so it is taken at its word.
+			String theirs = AreaRewind.readWorldId(path);
+			if (own != null && theirs != null && !own.equals(theirs)) {
+				AreaRewind.LOGGER.info("World folder {} in the settings is a copy of another world; it is not offered for restores here", path);
 				continue;
 			}
 			all.add(new Snapshot(FOLDER, path.toString(), null, savedAt(levelDat)));

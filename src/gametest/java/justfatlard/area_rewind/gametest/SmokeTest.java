@@ -9,7 +9,7 @@ import net.minecraft.commands.ParseContext;
 /**
  * This mod loads on a server, its entrypoint runs, and its command is there to type.
  *
- * <p>A server test, as the mod is server-only and never loads in a client.
+ * <p>A server test; SingleplayerRewind covers a world of one's own.
  */
 public class SmokeTest {
 

@@ -1,7 +1,7 @@
 {
   "group": "Under the hood",
   "overview": [
-    "A griefed hillside or a test build can go back to how it was without rolling back anyone else's work: mark the area, and an op resets or restores it at the next restart."
+    "A griefed hillside or a test build can go back to how it was without rolling back anyone else's work: mark the area, and an op resets or restores it at the next restart, or you do in your own world by opening it again."
   ],
   "versions": {
     "0.1.4": [

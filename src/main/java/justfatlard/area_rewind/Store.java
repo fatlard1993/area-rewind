@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The marked areas and the queue of jobs, each in its own file in {@code config/area-rewind-justfatlard/}.
+ * The marked areas and the queue of jobs, each in its own file in the folder {@link AreaRewind#storeFolder} names.
  * Kept outside the world folder on purpose: putting a whole world back from a backup would otherwise
  * bring back jobs that were already applied, and apply them again at the next start.
  *

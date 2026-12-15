@@ -1,6 +1,6 @@
 # Area Rewind
 
-Mark areas of the world, then set them back at the next restart: **reset** an area, so it generates again the next time someone goes there, or **restore** it to how it was at a past time, from a backup.
+Mark areas of the world, then set them back the next time the world starts: **reset** an area, so it generates again the next time someone goes there, or **restore** it to how it was at a past time, from a backup.
 
 A reset shrinks the world on disk, clears away a test build or a griefed hillside, and lets land generate with new terrain after a game update. A restore undoes damage to one place without rolling back everyone else's work.
 
@@ -22,6 +22,10 @@ Everyone can also see the queue:
 
 A reset or a restore is queued by an op unless the server lets more people do it, and nothing changes until the server next restarts.
 
+## In A World Of Your Own
+
+With cheats on, every command is yours. Queue a reset or a restore, then save and quit, and open the world again: the work is done as it opens. Each world keeps its own areas and queue, so nothing queued in one world touches another.
+
 ## What changes with an area
 
 Villagers remember their bed, workstation and bell by position, and each of those counts how many villagers hold it. After a job:
@@ -41,7 +45,7 @@ When [Web Map](https://github.com/fatlard1993/web-map) is installed too, its pag
 
 ## For server owners
 
-Area Rewind runs on the server only. Players join with an unmodded game.
+On a server, Area Rewind is needed there only. Players join with an unmodded game.
 
 ### Queuing a reset or restore
 
@@ -83,11 +87,11 @@ With hourly snapshots, a reset or restore can itself be undone by restoring the 
 - `restic.worldPath`: where the world folder was when the snapshots were taken. Leave it empty when the backups are taken on the same machine. Snapshots of that folder are found whether it was backed up by its full path or by a relative one.
 - `nightlyRestart`: when the server restarts by itself each day, such as `05:00`, to tell players when queued work will be applied; empty for no daily restart.
 
-The marked areas and the job queue are kept in `config/area-rewind-justfatlard/`, as `areas.json` and `jobs.json`. They are kept outside the world folder on purpose: putting a whole world folder back from a backup must not bring back jobs that were already applied.
+The marked areas and the job queue are kept in `config/area-rewind-justfatlard/`, as `areas.json` and `jobs.json`. They are kept outside the world folder on purpose: putting a whole world folder back from a backup must not bring back jobs that were already applied. In singleplayer each world has its own, in `config/area-rewind-justfatlard/worlds/`, named by the id in the world's `area-rewind-id` file. A copy of the world listed in `worldFolders` that carries another world's id is not offered for restores.
 
 ### Development
 
-Version targets are in `gradle.properties`. `./gradlew build` builds the mod and runs its tests, which apply resets and restores to region files made for them: chunks swapped and removed, oversized chunks, a failed job leaving the world as it was, and villagers' beds, workstations and bells settled across the area's edge. `./gradlew runServer` starts a test server in `run/`.
+Version targets are in `gradle.properties`. `./gradlew build` builds the mod and runs its tests, which apply resets and restores to region files made for them: chunks swapped and removed, oversized chunks, a failed job leaving the world as it was, and villagers' beds, workstations and bells settled across the area's edge. `./gradlew runGameTest` loads it on a server, and `./gradlew runClientGameTest` queues a reset in a singleplayer world, opens a second world that must not see it, then opens the first again and finds it applied. `./gradlew runServer` starts a test server in `run/`.
 
 ### License
 

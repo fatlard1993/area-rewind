@@ -13,9 +13,9 @@
   },
   "license": "MIT",
   "icon": "assets/area-rewind-justfatlard/icon.png",
-  "environment": "server",
+  "environment": "*",
   "entrypoints": {
-    "server": [
+    "main": [
       "justfatlard.area_rewind.AreaRewind"
     ]
   },
