@@ -1,6 +1,7 @@
 {
+  "group": "Under the hood",
   "overview": [
-    "Mark areas of the world and set them back at the next restart: regenerated fresh, or restored from a backup."
+    "A griefed hillside or a test build can go back to how it was without rolling back anyone else's work: mark the area, and an op resets or restores it at the next restart."
   ],
   "versions": {
     "0.1.4": [
