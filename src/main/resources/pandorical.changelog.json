@@ -10,14 +10,8 @@
     "0.1.4": [
       "Runs on minecraft 26.4; /area reset, restore and snapshots now show for everyone and refuse those below the queue level, since 26.4 commands can only hide behind fixed permission levels."
     ],
-    "0.1.3": [
-      "An area's outline goes to the player as one bundle each half second rather than a packet for every dot."
-    ],
     "0.1.2": [
       "A shorter description: marked areas regenerate, or go back to a backup, at the next restart."
-    ],
-    "0.1.1": [
-      "A server gametest: the mod loads on a server and its /area command is there, run by ./gradlew verify."
     ],
     "0.1.0": [
       "Mark areas with /area mark, by two corners or a radius of chunks, and see them outlined in particles with /area show.",
