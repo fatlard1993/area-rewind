@@ -4,6 +4,9 @@
     "A griefed hillside or a test build can go back to how it was without rolling back anyone else's work: mark the area, and an op resets or restores it at the next restart, or you do in your own world by opening it again."
   ],
   "versions": {
+    "0.1.5": [
+      "Works in a world of your own: queue a reset or a restore, then open the world again to have it done, and each world keeps its own areas and queue."
+    ],
     "0.1.4": [
       "Runs on minecraft 26.4; /area reset, restore and snapshots now show for everyone and refuse those below the queue level, since 26.4 commands can only hide behind fixed permission levels."
     ],
