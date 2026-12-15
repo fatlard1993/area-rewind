@@ -14,7 +14,6 @@
       "An area's outline goes to the player as one bundle each half second rather than a packet for every dot."
     ],
     "0.1.2": [
-      "A mod menu icon: a grass block inside an arrow turning back round it anticlockwise.",
       "A shorter description: marked areas regenerate, or go back to a backup, at the next restart."
     ],
     "0.1.1": [
