@@ -3,7 +3,7 @@
   "id": "area-rewind-justfatlard",
   "version": "${version}",
   "name": "Area Rewind",
-  "description": "Marked areas of the world regenerate, or go back to a backup, at the next restart",
+  "description": "Marked areas of the world regenerate, or go back to a backup, when the server restarts or the world is opened again",
   "authors": [
     "justfatlard"
   ],
