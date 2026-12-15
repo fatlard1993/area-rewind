@@ -20,7 +20,7 @@ Everyone can also see the queue:
 - `/area pending`: what is queued, and how the last few jobs went.
 - `/area cancel <id>`: takes a job off the queue; whoever queued it, or an op, can.
 
-A reset or a restore is queued by an op unless the server lets more people do it, and nothing changes until the server next restarts.
+On a server, a reset or a restore is queued by an op unless the server lets more people do it, and nothing changes until the server next restarts.
 
 ## In A World Of Your Own
 
