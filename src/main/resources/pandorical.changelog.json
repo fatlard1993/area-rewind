@@ -8,7 +8,7 @@
       "Works in a world of your own: queue a reset or a restore, then open the world again to have it done, and each world keeps its own areas and queue."
     ],
     "0.1.4": [
-      "Runs on minecraft 26.4; /area reset, restore and snapshots now show for everyone and refuse those below the queue level, since 26.4 commands can only hide behind fixed permission levels."
+      "/area reset, restore and snapshots now show for everyone and refuse those below the queue level."
     ],
     "0.1.0": [
       "Mark areas with /area mark, by two corners or a radius of chunks, and see them outlined in particles with /area show.",
