@@ -15,18 +15,19 @@ Anyone can mark and look at areas:
 - `/area mark <name> <from> <to>`: an area between two corners. They are ordinary block positions, so `~` works: `/area mark spawn ~-40 ~ ~-40 ~40 ~ ~40`. The height is ignored, since an area runs from the bottom of the world to the top. It snaps out to whole chunks, and the reply says which chunks and blocks it covers. Marking a name again moves that area.
 - `/area mark <name> radius <chunks>`: a square of chunks around you, `radius 0` being just the chunk you stand in.
 - `/area show <name>`: outlines the area for 30 seconds in particles along the ground, with gold posts at the corners, and says how far away its nearest edge is. Only the edge within 64 blocks of you is drawn.
-- `/area list`, `/area remove <name>`: an area can be removed by whoever marked it, or by an op.
+- `/area list`: every marked area, and who marked it.
+- `/area remove <name>`: whoever marked an area can remove it, and so can an op.
 
-Everyone can also see the queue:
+Anyone can see the queue too:
 
 - `/area pending`: what is queued, and how the last few jobs went.
-- `/area cancel <id>`: takes a job off the queue; whoever queued it, or an op, can.
+- `/area cancel <id>`: takes a job off the queue. Whoever queued it can, and so can an op.
 
 On a server, a reset or a restore is queued by an op unless the server lets more people do it, and nothing changes until the server next restarts.
 
-## In A World Of Your Own
+## In a world of your own
 
-With cheats on, every command is yours. Queue a reset or a restore, then save and quit, and open the world again: the work is done as it opens. Each world keeps its own areas and queue, so nothing queued in one world touches another.
+With cheats on, every command is yours. Queue a reset with `/area reset <name>`, then save and quit, and open the world again: the work is done as it opens. A restore, `/area restore <name> <when>`, also needs a copy of the world to read from: a backup folder in `worldFolders`, or a restic repository, in `config/area-rewind-justfatlard.json`. Each world keeps its own areas and queue, so nothing queued in one world touches another.
 
 ## What changes with an area
 
@@ -47,7 +48,7 @@ When [Web Map](https://github.com/fatlard1993/web-map) is installed too, its pag
 
 ## For server owners
 
-On a server, Area Rewind is needed there only. Players join with an unmodded game.
+On a server, only the server needs Area Rewind and [Fabric API](https://modrinth.com/mod/fabric-api): players join with an unmodded game.
 
 ### Queuing a reset or restore
 
