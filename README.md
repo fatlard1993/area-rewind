@@ -1,6 +1,6 @@
 # Area Rewind
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/area-rewind"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/area-rewind"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Mark areas of the world, then set them back the next time the world starts: **reset** an area, so it generates again the next time someone goes there, or **restore** it to how it was at a past time, from a backup.
 
