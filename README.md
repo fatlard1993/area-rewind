@@ -1,5 +1,7 @@
 # Area Rewind
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/area-rewind"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Mark areas of the world, then set them back the next time the world starts: **reset** an area, so it generates again the next time someone goes there, or **restore** it to how it was at a past time, from a backup.
 
 A reset shrinks the world on disk, clears away a test build or a griefed hillside, and lets land generate with new terrain after a game update. A restore undoes damage to one place without rolling back everyone else's work.
