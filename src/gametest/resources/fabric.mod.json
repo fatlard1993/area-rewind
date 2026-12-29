@@ -8,7 +8,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"justfatlard.area_rewind.gametest.SmokeTest"
+			"justfatlard.area_rewind.gametest.SmokeTest",
+			"justfatlard.area_rewind.gametest.AreasKeepTheirMarker"
 		],
 		"fabric-client-gametest": [
 			"justfatlard.area_rewind.gametest.SingleplayerRewind"

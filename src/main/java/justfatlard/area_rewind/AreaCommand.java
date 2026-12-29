@@ -143,6 +143,11 @@ final class AreaCommand {
 			source.sendFailure(Component.literal("An area's name can be at most " + MAX_NAME + " characters"));
 			return 0;
 		}
+		Optional<Area> there = AreaRewind.store.area(name);
+		if (there.isPresent() && !mayChange(source, there.get())) {
+			source.sendFailure(Component.literal("'" + there.get().name + "' was marked by " + there.get().markedBy + "; only they or an op can move it"));
+			return 0;
+		}
 		Area area = new Area(name, source.getLevel().dimension().identifier().toString(), x1, z1, x2, z2, source.getTextName(), System.currentTimeMillis());
 		boolean replaced = AreaRewind.store.putArea(area);
 		source.sendSuccess(() -> Component.literal((replaced ? "Moved '" : "Marked '") + name + "' to cover " + area.describe() + " ")
@@ -192,11 +197,15 @@ final class AreaCommand {
 		return areas.size();
 	}
 
+	private static boolean mayChange(CommandSourceStack source, Area area) {
+		return area.markedBy.equals(source.getTextName()) || has(source, 2);
+	}
+
 	private static int remove(CommandSourceStack source, String name) {
 		Optional<Area> found = find(source, name);
 		if (found.isEmpty()) return 0;
 		Area area = found.get();
-		if (!area.markedBy.equals(source.getTextName()) && !has(source, 2)) {
+		if (!mayChange(source, area)) {
 			source.sendFailure(Component.literal("'" + area.name + "' was marked by " + area.markedBy + "; only they or an op can remove it"));
 			return 0;
 		}

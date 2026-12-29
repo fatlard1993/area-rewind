@@ -14,7 +14,7 @@ Everything is done with commands.
 
 Anyone can mark and look at areas:
 
-- `/area mark <name> <from> <to>`: an area between two corners. They are ordinary block positions, so `~` works: `/area mark spawn ~-40 ~ ~-40 ~40 ~ ~40`. The height is ignored, since an area runs from the bottom of the world to the top. It snaps out to whole chunks, and the reply says which chunks and blocks it covers. Marking a name again moves that area.
+- `/area mark <name> <from> <to>`: an area between two corners. They are ordinary block positions, so `~` works: `/area mark spawn ~-40 ~ ~-40 ~40 ~ ~40`. The height is ignored, since an area runs from the bottom of the world to the top. It snaps out to whole chunks, and the reply says which chunks and blocks it covers. Marking the name of your own area again moves it; an op can move anyone's.
 - `/area mark <name> radius <chunks>`: a square of chunks around you, `radius 0` being just the chunk you stand in.
 - `/area show <name>`: outlines the area for 30 seconds in particles along the ground, with gold posts at the corners, and says how far away its nearest edge is. Only the edge within 64 blocks of you is drawn.
 - `/area list`: every marked area, and who marked it.
